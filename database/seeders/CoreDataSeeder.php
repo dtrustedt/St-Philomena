@@ -16,12 +16,24 @@ class CoreDataSeeder extends Seeder
         ]);
 
         DB::table('programmes')->insert([
-            ['school_id' => 1, 'name' => 'Basic Midwifery', 'code' => 'MID-BSC', 'duration_years' => 3, 'is_active' => 1, 'admission_requirements' => json_encode(['english','mathematics','biology','physics','chemistry'])],
-            ['school_id' => 2, 'name' => 'Nursing Sciences', 'code' => 'NUR-RN', 'duration_years' => 3, 'is_active' => 1, 'admission_requirements' => json_encode(['english','mathematics','biology','physics','chemistry'])],
+            ['school_id' => 1, 'name' => 'Basic Midwifery', 'code' => 'MID-BSC', 'duration_years' => 4, 'terms_per_session' => 3, 'full_duration_terms' => 12, 'advanced_duration_terms' => 6, 'is_active' => 1, 'admission_requirements' => json_encode(['english','mathematics','biology','physics','chemistry'])],
+            ['school_id' => 2, 'name' => 'Nursing Sciences', 'code' => 'NUR-RN', 'duration_years' => 4, 'terms_per_session' => 3, 'full_duration_terms' => 12, 'advanced_duration_terms' => 6, 'is_active' => 1, 'admission_requirements' => json_encode(['english','mathematics','biology','physics','chemistry'])],
         ]);
 
         DB::table('sessions')->insert([
-            ['name' => '2026/2027', 'starts_at' => '2026-09-01', 'ends_at' => '2027-08-31', 'is_active' => 1],
+            ['id' => 1, 'name' => '2026/2027', 'starts_at' => '2026-09-01', 'ends_at' => '2027-08-31', 'is_active' => 1],
+        ]);
+
+        DB::table('terms')->insert([
+            ['session_id' => 1, 'name' => 'First Term', 'term_number' => 1, 'starts_at' => '2026-09-01', 'ends_at' => '2026-12-15', 'is_active' => 1],
+            ['session_id' => 1, 'name' => 'Second Term', 'term_number' => 2, 'starts_at' => '2027-01-10', 'ends_at' => '2027-04-15', 'is_active' => 0],
+            ['session_id' => 1, 'name' => 'Third Term', 'term_number' => 3, 'starts_at' => '2027-05-01', 'ends_at' => '2027-08-31', 'is_active' => 0],
+        ]);
+
+        DB::table('fee_categories')->insert([
+            ['id' => 1, 'name' => 'Tuition', 'code' => 'tuition'],
+            ['id' => 2, 'name' => 'Acceptance Fee', 'code' => 'acceptance_fee'],
+            ['id' => 3, 'name' => 'Application Fee', 'code' => 'application_fee'],
         ]);
 
         Page::insert([

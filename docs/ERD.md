@@ -1,16 +1,18 @@
 ```mermaid
 erDiagram
   users ||--o{ applicants : has
+  applicants ||--o{ applicant_documents : uploads
   applicants ||--o{ applications : submits
   applications ||--o| admissions : decision
-  applications ||--o| invoices : billed
+  sessions ||--o{ terms : includes
+  programmes ||--o{ fee_structures : defines
+  terms ||--o{ fee_structures : prices
   users ||--o{ students : owns
-  students ||--o{ results : has
-  programmes ||--o{ courses : includes
-  students ||--o{ clinical_postings : assigned
-  competencies ||--o{ student_competencies : tracked
+  students ||--o{ invoices : billed
   invoices ||--o{ payments : receives
-  hostels ||--o{ rooms : has
-  rooms ||--o{ hostel_allocations : allocates
-  books ||--o{ book_loans : loaned
+  invoices ||--o{ manual_payment_proofs : proof
+  students ||--o{ results : has
+  results ||--o{ result_approvals : reviewed
+  programmes ||--o{ courses : offers
+  students ||--o{ clinical_postings : assigned
 ```

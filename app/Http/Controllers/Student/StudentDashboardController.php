@@ -11,7 +11,10 @@ class StudentDashboardController extends Controller
 {
     public function index()
     {
-        return view('portal.student.dashboard');
+        $student = auth()->user()->student;
+        $publishedResults = Result::where('student_id', $student?->id)->where('status', 'published')->count();
+        $outstanding = Invoice::where('student_id', $student?->id)->sum('balance');
+        return view('portal.student.dashboard', compact('student', 'publishedResults', 'outstanding'));
     }
 
     public function results()

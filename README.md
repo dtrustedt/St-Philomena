@@ -1,28 +1,35 @@
 # St. Philomena Catholic Hospital Portal
 
-Production-style Laravel 11 codebase for:
+Integrated Laravel 11 platform for:
 - Public institutional website
 - School of Midwifery portal
 - College of Nursing Sciences portal
-- Admissions, student management, finance, CMS, and nursing clinical workflows
+- Admissions, tuition finance, result workflow, student management, clinical support, CMS
 
-## Core Features
-- Public website pages (About, Hospital Services, Schools, Admissions, News, Contact)
-- Applicant multi-step-ready admissions flow and status tracking
-- Admission review workflow and applicant-to-student conversion
-- Student portal (results, fees, competencies)
-- Parent/sponsor portal shell
-- Admin dashboard + CMS pages
-- Payment abstraction with Paystack gateway service
-- Invoicing and receipt-ready ledger tables
-- Clinical postings and competency tracking
-- Hostel, library, support ticket modules
+## Key Functional Coverage
+- Public profile pages + news/contact + Catholic identity content
+- Applicant registration/application with prior-qualification path and document proof upload
+- Advanced-standing admission logic:
+  - Standard track: 4 years / 12 terms
+  - Advanced track: final 2 years / 6 terms
+- Three-term session model (First/Second/Third term)
+- Tuition fee schedule by programme, session, year, term, and track type
+- Student invoicing, outstanding tracking, statement of account
+- Result management workflow:
+  - Lecturer draft/submit
+  - HOD review
+  - Exam Officer review
+  - Registrar publication + lock
+- Student published result portal with print slip support
+- Admin tuition setup + result approval dashboards
+- Paystack adapter via payment abstraction layer
 
-## Tech Stack
-- PHP 8.3+
-- Laravel 11 structure
-- Blade + Bootstrap 5
-- MySQL/MariaDB
+## Academic Defaults Seeded
+- Midwifery duration: 4 years
+- Nursing duration: 4 years
+- Terms per session: 3
+- Full programme duration: 12 terms
+- Advanced-standing duration: 6 terms
 
 ## Setup
 ```bash
@@ -35,13 +42,17 @@ php artisan test
 php artisan serve
 ```
 
-## Sample Credentials
+## Demo Credentials
 All seeded users use password: `Password123!`
 - super_admin@stphilomena.edu.ng
 - admissions_officer@stphilomena.edu.ng
 - bursary_accountant@stphilomena.edu.ng
+- lecturer@stphilomena.edu.ng
+- exam_officer@stphilomena.edu.ng
+- registrar@stphilomena.edu.ng
 - student@stphilomena.edu.ng
-- parent_sponsor@stphilomena.edu.ng
+- advanced_nursing_student@stphilomena.edu.ng
+- advanced_midwifery_student@stphilomena.edu.ng
 
 ## Payment Configuration
 Set in `.env`:
@@ -50,24 +61,16 @@ Set in `.env`:
 - `PAYSTACK_SECRET_KEY`
 - `PAYSTACK_WEBHOOK_SECRET`
 
-## SMTP Configuration
-Set `MAIL_*` values for your SMTP provider.
-
 ## Shared Hosting / cPanel Notes
 - Point document root to `/public`
 - Configure `.env` in account root
-- Run migrations/seeders over SSH or temporary route command
-- Use cron for queued jobs if async mail/reporting is enabled
+- Run migrations/seeders over SSH
+- Use cron for scheduled jobs/queued notifications if enabled
 
-## ERD
-See `docs/ERD.md`.
+## Additional Docs
+- ERD: `docs/ERD.md`
 
-## Security Notes
-- CSRF and validation expected through Laravel middleware/form requests
-- No raw card data storage
-- Webhook verification required before marking invoice paid
-- Keep secrets in `.env` only
-
-## Backup Recommendations
-- Daily DB backup
-- Weekly file backup (`storage`, uploads, `.env` encrypted copy)
+## Assumptions
+- Advanced-standing requires admissions approval before conversion to student track.
+- Billing can include tuition + acceptance + application categories.
+- Result publication is restricted to registrar stage; published rows are locked.
