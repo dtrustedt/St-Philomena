@@ -26,12 +26,20 @@ class AdmissionsReviewController extends Controller
         ]);
 
         if ($data['status'] === 'admitted') {
-            $track = $trackResolver->resolve($admission->application, (bool) ($data['advanced_approved'] ?? false));
-            if (($data['fallback_to_standard'] ?? false) === true && ($data['advanced_approved'] ?? false) === false) {
+            $application = $admission->application()->with('applicant')->first();
+            $advancedRequested = (bool) ($data['advanced_approved'] ?? false);
+            $track = $trackResolver->resolve($application, $advancedRequested);
+
+            if ($advancedRequested && $track['approved_track'] !== 'advanced' && !($data['fallback_to_standard'] ?? false)) {
+                return back()->withErrors(['advanced_approved' => 'Applicant is not eligible for advanced standing for this programme.']);
+            }
+
+            if (($data['fallback_to_standard'] ?? false) === true && $track['approved_track'] !== 'advanced') {
                 $track = [...$track, 'approved_track' => 'standard', 'entry_year' => 1, 'entry_term' => 1, 'exempted_terms_count' => 0];
             }
+
             $admission->update([...$data, ...$track]);
-            $converter->convert($admission->application, $track);
+            $converter->convert($application, $track);
         } else {
             $admission->update($data);
         }

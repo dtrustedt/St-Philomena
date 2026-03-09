@@ -24,12 +24,14 @@ class ResultWorkflowService
 
     public function submitForReview(Result $result): Result
     {
-        $result->update(['status' => 'submitted']);
+        $result->update(['status' => 'submitted', 'approval_status' => 'awaiting_hod']);
         return $result;
     }
 
     public function approve(Result $result, int $userId, string $stage, string $status, ?string $comment = null): void
     {
+        $this->assertStageProgression($result, $stage);
+
         ResultApproval::create([
             'result_id' => $result->id,
             'reviewed_by' => $userId,
@@ -38,7 +40,22 @@ class ResultWorkflowService
             'comment' => $comment,
         ]);
 
-        if ($stage === 'registrar' && $status === 'approved') {
+        if ($status === 'rejected') {
+            $result->update(['status' => 'draft', 'approval_status' => 'rejected']);
+            return;
+        }
+
+        if ($stage === 'hod') {
+            $result->update(['approval_status' => 'awaiting_exam_officer']);
+            return;
+        }
+
+        if ($stage === 'exam_officer') {
+            $result->update(['approval_status' => 'awaiting_registrar']);
+            return;
+        }
+
+        if ($stage === 'registrar') {
             $result->update(['status' => 'published', 'is_locked' => true, 'approval_status' => 'published']);
         }
     }
@@ -50,6 +67,19 @@ class ResultWorkflowService
             if (!is_numeric($value) || $value < 0 || $value > 100) {
                 throw new \InvalidArgumentException('Invalid '.$field.' value');
             }
+        }
+    }
+
+    private function assertStageProgression(Result $result, string $stage): void
+    {
+        $approvedStages = $result->approvals()->where('status', 'approved')->pluck('stage')->all();
+
+        if ($stage === 'exam_officer' && !in_array('hod', $approvedStages, true)) {
+            throw new \RuntimeException('HOD approval is required before Exam Officer stage.');
+        }
+
+        if ($stage === 'registrar' && !in_array('exam_officer', $approvedStages, true)) {
+            throw new \RuntimeException('Exam Officer approval is required before Registrar publication.');
         }
     }
 }
